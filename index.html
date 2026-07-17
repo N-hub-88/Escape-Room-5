@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABM Escape Room: The Audit of the Lost Ledger</title>
+    <style>
+        /* Dark Corporate/Industrial Audit Room Aesthetic */
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #1a1c23; /* Dark office/vault atmosphere */
+            color: #f7fff7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: #2b2d42; /* Matte gray-blue metal ledger box */
+            border: 4px solid #ef233c; /* Crimson security alert border */
+            border-radius: 8px;
+            padding: 30px;
+            width: 90%;
+            max-width: 650px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(239, 35, 60, 0.15);
+            text-align: center;
+            position: relative;
+        }
+
+        h1, h2 {
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ef233c;
+            margin-bottom: 15px;
+        }
+
+        .case-tag {
+            background-color: #ef233c;
+            color: #fff;
+            font-weight: bold;
+            display: inline-block;
+            padding: 4px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-radius: 2px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        /* Introduction Screen */
+        .intro-box {
+            color: #d8f3dc;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            text-align: justify;
+            margin-bottom: 30px;
+            padding: 10px;
+            border-bottom: 2px dashed #ef233c;
+        }
+
+        /* Riddle cards styled like an encrypted dossier */
+        .clue-box {
+            background-color: #1a1c23; 
+            border-left: 5px solid #ef233c;
+            border-top: 1px solid #3f4257;
+            border-right: 1px solid #3f4257;
+            border-bottom: 1px solid #3f4257;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #f7fff7;
+            text-align: left;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .clue-riddle {
+            font-style: italic;
+            font-weight: bold;
+            color: #ffb703;
+            margin-bottom: 15px;
+            background-color: rgba(255, 183, 3, 0.05);
+            padding: 10px;
+            border-radius: 3px;
+        }
+
+        .task-box {
+            background-color: rgba(239, 35, 60, 0.1);
+            border: 1px dashed #ef233c;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: #ffb703;
+            text-align: left;
+            border-radius: 4px;
+        }
+
+        /* PIN Input Boxes */
+        .pin-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto 25px auto;
+            flex-wrap: wrap;
+        }
+
+        .pin-input {
+            width: 55px;
+            height: 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            background-color: #f7fff7;
+            border: 2px solid #8d99ae;
+            color: #1a1c23;
+            border-radius: 4px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        /* Audit status validation rings */
+        .pin-input.correct {
+            border-color: #4ad66d;
+            box-shadow: 0 0 10px rgba(74, 214, 109, 0.5);
+            background-color: rgba(74, 214, 109, 0.15);
+            color: #4ad66d;
+        }
+
+        .pin-input.incorrect {
+            border-color: #ef233c;
+            box-shadow: 0 0 10px rgba(239, 35, 60, 0.5);
+            background-color: rgba(239, 35, 60, 0.15);
+            color: #ef233c;
+        }
+
+        /* Dashboard tracking gathered metrics */
+        .key-bank {
+            display: flex;
+            justify-content: space-around;
+            background-color: #1a1c23;
+            border: 1.5px solid #ef233c;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .key-slot {
+            color: #8d99ae;
+        }
+
+        /* Interface Control Elements */
+        button {
+            background-color: #ef233c;
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.1s, background-color 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            background-color: #d90429;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            height: 24px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- 1. ENTRY PORTAL -->
+        <div id="intro-container">
+            <div class="case-tag">ABM Evaluation • Grade 12</div>
+            <h1>🔓 The Lost Ledger</h1>
+            <hr style="border: 1px dashed #ef233c; margin-bottom: 25px;">
+            <div class="intro-box">
+                The final accounting worksheets for **"Luna's Eco-Crafts & Deliveries"** have been locked inside an encrypted dossier box. Without the master override PIN, the financial year cannot be closed!
+                <br><br>
+                Audit teams must solve 4 advanced riddles testing your understanding of the **Statement of Changes in Equity (SCE)** equations. Calculate the figures, isolate the key digits, and breach the security lock.
+            </div>
+            <button onclick="startGame()">Commence Audit</button>
+        </div>
+
+        <!-- 2. SYSTEM WORKSTATIONS -->
+        <div id="station-container" class="hidden">
+            <div class="case-tag" id="station-badge">Station 1 of 4</div>
+            <h2 id="station-title">Processing Ledger...</h2>
+            
+            <div class="clue-box">
+                <div class="clue-riddle" id="clue-riddle-text">"Decrypting Clue..."</div>
+                <div id="clue-problem-text">Extracting transactional data...</div>
+            </div>
+
+            <div class="task-box" id="task-text">
+                Identifying directive...
+            </div>
+
+            <!-- Total dollar value container inputs -->
+            <div class="pin-container" id="pin-inputs"></div>
+
+            <button onclick="checkPIN()">Verify Ledger Balance</button>
+            <div id="feedback-msg" class="message"></div>
+
+            <!-- Crypto/Equity code dashboard -->
+            <div class="key-bank">
+                <div>Dossier Sequence Status:</div>
+                <div class="key-slot" id="slot-1">Digit 1: ?</div>
+                <div class="key-slot" id="slot-2">Digit 2: ?</div>
+                <div class="key-slot" id="slot-3">Digit 3: ?</div>
+                <div class="key-slot" id="slot-4">Digit 4: ?</div>
+            </div>
+        </div>
+
+        <!-- 3. CENTRAL VAULT OVERRIDE LINK -->
+        <div id="master-lock-container" class="hidden">
+            <div class="case-tag" style="background-color: #ef233c; color: #fff;">Terminal Core</div>
+            <h1>🔒 Master Override Lock</h1>
+            <hr style="border: 1px dashed #ef233c; margin-bottom: 25px;">
+            <p style="color: #d8f3dc; margin-bottom: 25px; font-weight: bold;">
+                All station security levels cleared. Enter the compiled 4-digit PIN sequence discovered during your accounting audit below to open the vault.
+            </p>
+
+            <div class="pin-container" id="master-pin-inputs"></div>
+
+            <button onclick="checkMasterPIN()">Breach Vault Terminal</button>
+            <div id="master-feedback-msg" class="message"></div>
+        </div>
+
+        <!-- 4. ACCOUNTING RECONCILIATION COMPLETE -->
+        <div id="victory-container" class="hidden">
+            <div class="case-tag" style="background-color: #4ad66d; color: #1a1c23;">Audit Verified</div>
+            <h1>🔓 Ledger Vault Decrypted!</h1>
+            <p style="color: #f7fff7; line-height: 1.6; margin-bottom: 25px; font-size: 1.05rem;">
+                *SYSTEM UNLOCKED* The secondary protective brackets disengage instantly! The lost financial ledgers for Luna's Eco-Crafts are recovered undamaged.
+                <br><br>
+                Through your mastery of **Statement of Changes in Equity components**, the ledger balances precisely. Exceptional data tracking, future CPAs!
+            </p>
+            <button onclick="restartGame()">Re-Lock Terminal</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================================================
+        // STATEMENT OF CHANGES IN EQUITY DATA BANK
+        // ==================================================
+        const STATIONS = [
+            {
+                title: "Station 1: The Foundation",
+                riddle: "“Before the first item is sold, before the doors even swing wide, the owner brings gifts to the business to stand by its side.”",
+                problem: "On January 1, Ms. Luna started her eco-craft shop by handing over ₱50,000 from her personal bank account and a delivery motorbike valued at ₱15,000. Calculate her total Beginning Capital balance.",
+                task: "What is the FIRST digit of her total calculated starting equity?",
+                code: "65000",
+                extractDigit: "6"
+            },
+            {
+                title: "Station 2: The Missing Contribution",
+                riddle: "“Midway through the year, cash ran dangerously low. The owner dipped back into her pockets to make the business grow!”",
+                problem: "By the end of the year, the adjusted ledger showed an Ending Capital of ₱110,000. We know she started with a Beginning Capital of ₱65,000, earned a Net Income of ₱12,000, and made zero drawings. Calculate the hidden Additional Investment.",
+                task: "What is the FIRST digit of that missing additional investment value?",
+                code: "33000",
+                extractDigit: "3"
+            },
+            {
+                title: "Station 3: The Bottom Line Drain",
+                riddle: "“I am the dark shadow of an expensive year. When operating costs tower high, I bring the owner a tear.”",
+                problem: "In a parallel branch of the shop, revenues reached ₱45,000, but aggressive marketing structures and rental expenses ballooned to ₱52,500. Calculate the Net Loss.",
+                task: "Disregarding the negative symbol, what is the FIRST digit of this net loss total?",
+                code: "7500",
+                extractDigit: "7"
+            },
+            {
+                title: "Station 4: The Personal Harvest",
+                riddle: "“The owner needs groceries; the owner needs a vacation. Taking money out of the firm causes an equity reduction!”",
+                problem: "The main shop had an intermediate adjusted capital balance of ₱108,000 before drawings were posted. After the owner took her share, the final reported Ending Capital dropped to ₱103,500. Calculate the total value of her Drawings.",
+                task: "What is the FIRST digit of the total structural value withdrawn?",
+                code: "4500",
+                extractDigit: "4"
+            }
+        ];
+
+        const MASTER_CODE = "6374";
+        let currentStationIndex = 0;
+        let unlockedDigits = ["?", "?", "?", "?"];
+
+        function startGame() {
+            document.getElementById('intro-container').classList.add('hidden');
+            document.getElementById('station-container').classList.remove('hidden');
+            loadStation();
+        }
+
+        function loadStation() {
+            try {
+                const currentStation = STATIONS[currentStationIndex];
+                
+                // Dynamic DOM Data Population
+                document.getElementById('station-badge').textContent = `Station ${currentStationIndex + 1} of ${STATIONS.length}`;
+                document.getElementById('station-title').textContent = currentStation.title;
+                document.getElementById('clue-riddle-text').textContent = currentStation.riddle;
+                document.getElementById('clue-problem-text').textContent = currentStation.problem;
+                document.getElementById('task-text').textContent = "🎯 TARGET DIAL: " + currentStation.task;
+                document.getElementById('feedback-msg').textContent = "";
+                
+                // Calculate and construct expected balance inputs
+                const pinContainer = document.getElementById('pin-inputs');
+                pinContainer.innerHTML = ''; 
+
+                const stationCode = String(currentStation.code);
+
+                for (let i = 0; i < stationCode.length; i++) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.pattern = '[0-9]*';
+                    input.inputMode = 'numeric';
+                    input.maxLength = 1;
+                    input.className = 'pin-input';
+                    input.dataset.index = i;
+                    
+                    input.addEventListener('input', (e) => {
+                        if (e.target.value.length === 1) {
+                            const next = input.nextElementSibling;
+                            if (next) next.focus();
+                        }
+                    });
+
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === "Backspace" && e.target.value.length === 0) {
+                            const prev = input.previousElementSibling;
+                            if (prev) {
+                                prev.focus();
+                                prev.value = "";
+                            }
+                        }
+                    });
+
+                    pinContainer.appendChild(input);
+                }
+
+                // Autoload window focus inside first array segment
+                if (pinContainer.firstChild) {
+                    setTimeout(() => pinContainer.firstChild.focus(), 50);
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function checkPIN() {
+            const currentStation = STATIONS[currentStationIndex];
+            const inputs = document.querySelectorAll('#station-container .pin-input');
+            const feedbackMsg = document.getElementById('feedback-msg');
+            
+            const stationCode = String(currentStation.code);
+            let correctCount = 0;
+
+            inputs.forEach((input, index) => {
+                const userDigit = input.value;
+                const correctDigit = stationCode[index];
+
+                input.classList.remove('correct', 'incorrect');
+
+                if (userDigit === correctDigit) {
+                    input.classList.add('correct');
+                    correctCount++;
+                } else {
+                    input.classList.add('incorrect');
+                }
+            });
+
+            if (correctCount === stationCode.length) {
+                feedbackMsg.style.color = "#4ad66d";
+                feedbackMsg.textContent = "VERIFIED. Financial equation reconciled successfully.";
+
+                // Save individual token indicators
+                unlockedDigits[currentStationIndex] = currentStation.extractDigit;
+                document.getElementById(`slot-${currentStationIndex + 1}`).textContent = `Digit ${currentStationIndex + 1}: [ ${currentStation.extractDigit} ]`;
+                document.getElementById(`slot-${currentStationIndex + 1}`).style.color = "#4ad66d";
+                
+                setTimeout(() => {
+                    currentStationIndex++;
+                    if (currentStationIndex < STATIONS.length) {
+                        loadStation();
+                    } else {
+                        loadMasterLockScreen();
+                    }
+                }, 1500);
+            } else {
+                feedbackMsg.style.color = "#ef233c";
+                feedbackMsg.textContent = "ERROR: Trial balance discrepancy found. Re-audit values.";
+            }
+        }
+
+        function loadMasterLockScreen() {
+            document.getElementById('station-container').classList.add('hidden');
+            document.getElementById('master-lock-container').classList.remove('hidden');
+
+            const masterContainer = document.getElementById('master-pin-inputs');
+            masterContainer.innerHTML = '';
+
+            for (let i = 0; i < 4; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.pattern = '[0-9]*';
+                input.inputMode = 'numeric';
+                input.maxLength = 1;
+                input.className = 'pin-input';
+                
+                input.addEventListener('input', (e) => {
+                    if (e.target.value.length === 1) {
+                        const next = input.nextElementSibling;
+                        if (next) next.focus();
+                    }
+                });
+
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === "Backspace" && e.target.value.length === 0) {
+                        const prev = input.previousElementSibling;
+                        if (prev) {
+                            prev.focus();
+                            prev.value = "";
+                        }
+                    }
+                });
+
+                masterContainer.appendChild(input);
+            }
+
+            if (masterContainer.firstChild) {
+                setTimeout(() => masterContainer.firstChild.focus(), 50);
+            }
+        }
+
+        function checkMasterPIN() {
+            const inputs = document.querySelectorAll('#master-lock-container .pin-input');
+            const feedbackMsg = document.getElementById('master-feedback-msg');
+            let correctCount = 0;
+
+            inputs.forEach((input, index) => {
+                const userDigit = input.value;
+                const correctDigit = MASTER_CODE[index];
+
+                input.classList.remove('correct', 'incorrect');
+
+                if (userDigit === correctDigit) {
+                    input.classList.add('correct');
+                    correctCount++;
+                } else {
+                    input.classList.add('incorrect');
+                }
+            });
+
+            if (correctCount === MASTER_CODE.length) {
+                feedbackMsg.style.color = "#4ad66d";
+                feedbackMsg.textContent = "DECRYPTION COMPLETE. Access granted...";
+                setTimeout(() => {
+                    document.getElementById('master-lock-container').classList.add('hidden');
+                    document.getElementById('victory-container').classList.remove('hidden');
+                }, 1500);
+            } else {
+                feedbackMsg.style.color = "#ef233c";
+                feedbackMsg.textContent = "ACCESS REFUSED: Invalid sequence encryption.";
+            }
+        }
+
+        function restartGame() {
+            currentStationIndex = 0;
+            unlockedDigits = ["?", "?", "?", "?"];
+            
+            for (let i = 1; i <= 4; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                slot.textContent = `Digit ${i}: ?`;
+                slot.style.color = "#8d99ae";
+            }
+
+            document.getElementById('victory-container').classList.add('hidden');
+            document.getElementById('intro-container').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
